@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Cover Letter Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for a more polished look */
+        textarea::-webkit-scrollbar {
+            width: 8px;
+        }
+        textarea::-webkit-scrollbar-track {
+            background: #1f2937; /* slate-800 */
+        }
+        textarea::-webkit-scrollbar-thumb {
+            background-color: #4b5563; /* slate-600 */
+            border-radius: 10px;
+            border: 2px solid #1f2937; /* slate-800 */
+        }
+        #output-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        #output-content::-webkit-scrollbar-track {
+            background: #374151; /* slate-700 */
+        }
+        #output-content::-webkit-scrollbar-thumb {
+            background-color: #6b7280; /* slate-500 */
+            border-radius: 10px;
+            border: 2px solid #374151; /* slate-700 */
+        }
+        /* Simple pulsating animation for the placeholder */
+        @keyframes pulse {
+            50% {
+                opacity: .5;
+            }
+        }
+        .animate-pulse-slow {
+            animation: pulse 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-gray-200 antialiased flex flex-col min-h-screen">
+    <div class="flex-grow flex flex-col items-center justify-center p-4">
+        <div class="w-full max-w-6xl mx-auto">
+            
+            <!-- Header -->
+            <header class="text-center mb-8">
+                <div class="inline-flex items-center gap-3 mb-2">
+                    <svg class="w-8 h-8 text-cyan-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                    <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-white">AI Cover Letter Generator</h1>
+                </div>
+                <p class="text-slate-400 max-w-2xl mx-auto">
+                    Impress recruiters by generating a tailored cover letter in seconds. Paste your resume and the job description to get started.
+                </p>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <!-- Left Panel: Inputs -->
+                <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 flex flex-col gap-6">
+                    <div>
+                        <label for="resume-input" class="block text-sm font-medium text-slate-300 mb-2">Your Resume / Key Skills</label>
+                        <textarea id="resume-input" rows="12" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition duration-200" placeholder="Paste your full resume or a summary of your key skills, experience, and projects..."></textarea>
+                    </div>
+                    <div>
+                        <label for="job-desc-input" class="block text-sm font-medium text-slate-300 mb-2">Job Description</label>
+                        <textarea id="job-desc-input" rows="12" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition duration-200" placeholder="Paste the entire job description from the listing..."></textarea>
+                    </div>
+                     <button id="generate-btn" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 px-4 rounded-lg flex items-center justify-center gap-2 transition-all duration-200 transform hover:scale-105 active:scale-100">
+                        <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456Z" />
+                        </svg>
+                        <span>Generate Cover Letter</span>
+                    </button>
+                    <div id="error-message" class="text-red-400 text-sm text-center hidden"></div>
+                </div>
+
+                <!-- Right Panel: Output -->
+                <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 flex flex-col">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-semibold text-white">Generated Cover Letter</h2>
+                        <div id="output-actions" class="flex gap-2 hidden">
+                            <button id="copy-btn" title="Copy to Clipboard" class="p-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition duration-200">
+                                <svg class="w-5 h-5 text-slate-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375-3.375-3.375m0 0A9.023 9.023 0 0 1 12 5.25c1.933 0 3.714.61 5.25 1.625M12 12.75A3.375 3.375 0 0 0 8.625 9.375" />
+                                </svg>
+                            </button>
+                             <div id="copy-feedback" class="absolute right-12 mr-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded-md opacity-0 transition-opacity duration-300">Copied!</div>
+                        </div>
+                    </div>
+                    
+                    <div id="output-container" class="flex-grow bg-slate-700 rounded-lg relative overflow-hidden">
+                         <!-- Loading State -->
+                        <div id="loader" class="absolute inset-0 bg-slate-700 flex items-center justify-center transition-opacity duration-300 hidden">
+                             <div class="flex flex-col items-center gap-2">
+                                <svg class="animate-spin h-8 w-8 text-cyan-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                <span class="text-slate-400 text-sm">Generating...</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Placeholder State -->
+                        <div id="placeholder" class="absolute inset-0 p-6 text-slate-500 flex flex-col gap-4 animate-pulse-slow">
+                             <div class="h-4 bg-slate-600 rounded w-3/4"></div>
+                             <div class="h-4 bg-slate-600 rounded w-full"></div>
+                             <div class="h-4 bg-slate-600 rounded w-5/6"></div>
+                             <div class="h-4 bg-slate-600 rounded w-1/2 mt-4"></div>
+                             <div class="h-4 bg-slate-600 rounded w-full mt-2"></div>
+                             <div class="h-4 bg-slate-600 rounded w-full"></div>
+                             <div class="h-4 bg-slate-600 rounded w-4/5"></div>
+                        </div>
+
+                        <!-- Content -->
+                        <div id="output-content" class="h-full w-full p-6 text-sm leading-relaxed overflow-y-auto" style="white-space: pre-wrap;"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <footer class="w-full text-center p-6 text-slate-500 text-sm border-t border-slate-800">
+        <p>A portfolio project by <a href="https://linkedin.com/in/ahsan-fayyaz-a0a3a429a/" target="_blank" class="font-medium text-slate-400 hover:text-cyan-400 transition-colors">Ahsan Fayyaz</a>. Built to help users get hired!</p>
+        <p>Powered by <a href="https://deepmind.google/technologies/gemini/" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-400 hover:text-cyan-400 transition-colors">Google's Gemini API</a>.</p>
+    </footer>
+
+    <script>
+        const generateBtn = document.getElementById('generate-btn');
+        const resumeInput = document.getElementById('resume-input');
+        const jobDescInput = document.getElementById('job-desc-input');
+        const outputContent = document.getElementById('output-content');
+        const errorMessage = document.getElementById('error-message');
+        
+        const loader = document.getElementById('loader');
+        const placeholder = document.getElementById('placeholder');
+        
+        const outputActions = document.getElementById('output-actions');
+        const copyBtn = document.getElementById('copy-btn');
+        const copyFeedback = document.getElementById('copy-feedback');
+
+        // --- Core API Call Logic ---
+
+        /**
+         * Fetches a resource with a retry mechanism and exponential backoff.
+         * @param {string} url The URL to fetch.
+         * @param {object} options The options for the fetch request.
+         * @param {number} retries The number of times to retry.
+         * @param {number} backoff The initial backoff delay in milliseconds.
+         * @returns {Promise<Response>} The fetch response.
+         */
+        async function fetchWithRetry(url, options, retries = 3, backoff = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        // Don't retry on client errors (4xx), but do on server errors (5xx)
+                        if (response.status >= 400 && response.status < 500) {
+                            const errorBody = await response.json().catch(() => ({ error: { message: 'Could not parse error response.' } }));
+                            const errorMessage = errorBody?.error?.message || `Client Error ${response.status}`;
+                            throw new Error(errorMessage);
+                        }
+                        // For 5xx errors or other transient issues, we will retry.
+                        throw new Error(`Server Error: ${response.status} ${response.statusText}`);
+                    }
+                    return response;
+                } catch (error) {
+                    console.warn(`Attempt ${i + 1} of ${retries} failed: ${error.message}`);
+                    if (i === retries - 1) throw error; // Rethrow the last error
+                    
+                    await new Promise(resolve => setTimeout(resolve, backoff));
+                    backoff *= 2; // Exponential backoff
+                }
+            }
+        }
+
+
+        async function generateCoverLetter() {
+            // 1. Get user inputs
+            const resume = resumeInput.value.trim();
+            const jobDesc = jobDescInput.value.trim();
+
+            // 2. Validate inputs
+            if (!resume || !jobDesc) {
+                showError("Please fill out both your resume/skills and the job description.");
+                return;
+            }
+            hideError();
+
+            // 3. Set UI to loading state
+            setLoadingState(true);
+
+            // 4. Construct the prompt for the AI model
+            const systemPrompt = "You are an expert career coach and professional writer. Your task is to write a compelling, professional, and concise cover letter. The user will provide their resume/skills and a job description. Your response must follow these rules:\n1. Tailor the cover letter specifically to the job description, highlighting the most relevant skills and experiences from the provided resume information.\n2. Adopt a confident and enthusiastic tone.\n3. Keep the letter to 3-4 paragraphs.\n4. Do not include placeholders like '[Your Name]' or '[Company Name]'. Instead, write a generic but professional letter that the user can easily edit.\n5. Start directly with the letter's content (e.g., 'Dear Hiring Manager,'). Do not add any introductory text before the letter itself.";
+            const userQuery = `Here is my resume information:\n\n${resume}\n\nHere is the job description:\n\n${jobDesc}`;
+            
+            // 5. Make the API call
+            const apiKey = "AIzaSyCySVbbLE0a88BBpk1CjIIqT8jAM_QK-Jw"; // API key is handled by the environment.
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    temperature: 0.7,
+                    topK: 1,
+                    topP: 1,
+                    maxOutputTokens: 1024,
+                }
+            };
+            
+            try {
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                
+                // Extract text from the response
+                const candidate = result.candidates?.[0];
+                const generatedText = candidate?.content?.parts?.[0]?.text;
+
+                if (generatedText) {
+                    displayResult(generatedText);
+                } else {
+                    console.error("Unexpected API response structure:", result);
+                    displayResult("Sorry, there was an issue generating the cover letter. The AI returned an empty response. Please try again.");
+                }
+
+            } catch (error) {
+                console.error('Error calling Gemini API after retries:', error);
+                showError(`Failed to generate cover letter: ${error.message}. Please check your connection and try again.`);
+                displayResult(""); // Clear any previous results on error
+            } finally {
+                // 6. Reset UI from loading state
+                setLoadingState(false);
+            }
+        }
+
+        // --- UI Helper Functions ---
+        function setLoadingState(isLoading) {
+            if (isLoading) {
+                generateBtn.disabled = true;
+                generateBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                loader.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                outputContent.textContent = '';
+                outputActions.classList.add('hidden');
+            } else {
+                generateBtn.disabled = false;
+                generateBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                loader.classList.add('hidden');
+            }
+        }
+        
+        function displayResult(text) {
+             placeholder.classList.add('hidden');
+             outputContent.textContent = text;
+             if (text) {
+                 outputActions.classList.remove('hidden');
+             } else {
+                 outputActions.classList.add('hidden');
+                 placeholder.classList.remove('hidden');
+             }
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.remove('hidden');
+        }
+
+        function hideError() {
+            errorMessage.classList.add('hidden');
+        }
+        
+        function copyToClipboard() {
+            const textToCopy = outputContent.textContent;
+            if (!textToCopy) return;
+
+            // Use the modern clipboard API if available, with a fallback
+            if (navigator.clipboard) {
+                 navigator.clipboard.writeText(textToCopy).then(() => {
+                    showCopyFeedback();
+                }).catch(err => {
+                    console.error('Failed to copy with navigator.clipboard:', err);
+                    fallbackCopyText(textToCopy); // Try fallback
+                });
+            } else {
+                fallbackCopyText(textToCopy);
+            }
+        }
+        
+        function fallbackCopyText(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed"; // Avoid scrolling to bottom
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showCopyFeedback();
+            } catch (err) {
+                console.error('Fallback copy failed:', err);
+                alert("Sorry, copying failed. Please copy the text manually.");
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function showCopyFeedback() {
+            copyFeedback.classList.remove('opacity-0');
+            setTimeout(() => {
+                copyFeedback.classList.add('opacity-0');
+            }, 2000);
+        }
+
+        // --- Event Listeners ---
+        generateBtn.addEventListener('click', generateCoverLetter);
+        copyBtn.addEventListener('click', copyToClipboard);
+
+    </script>
+</body>
+</html>
+
+
